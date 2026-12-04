@@ -4,6 +4,7 @@ import { existsSync, writeFileSync, chmodSync, unlinkSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { NEWT_COLORS_EXPORT } from './newt-colors.js';
+import { adaptCommand, incusScriptCommand, isIncusMode } from './lib/incusMode.js';
 
 
 /**
@@ -126,7 +127,10 @@ class SSHExecutionService {
           // Build the command with environment variables
           let scriptCommand = `cd /tmp/scripts && chmod +x ${relativeScriptPath} && ${NEWT_COLORS_EXPORT} && export TERM=xterm-256color && export COLUMNS=${cols} && export LINES=${rows} && export COLORTERM=truecolor && export FORCE_COLOR=1 && export CLICOLOR=1 && export CLICOLOR_FORCE=1`;
 
-          if (envVarsString) {
+          if (isIncusMode()) {
+            // Incus host: engine from the pve-incus core link, numeric IDs announced by pve-incus run
+            scriptCommand += ` && ${incusScriptCommand(envVarsString, relativeScriptPath)}`;
+          } else if (envVarsString) {
             scriptCommand += ` && ${envVarsString} bash ${relativeScriptPath}`;
           } else {
             scriptCommand += ` && bash ${relativeScriptPath}`;
@@ -304,8 +308,8 @@ class SSHExecutionService {
         // Build SSH command based on authentication type
         const { command: sshCommandName, args } = this.buildSSHCommand(server);
 
-        // Add the command to execute to the args
-        args.push(command);
+        // Add the command to execute to the args (Incus mode maps pct/qm/... and /etc/pve)
+        args.push(adaptCommand(command));
 
         // Use ptySpawn for proper terminal emulation and color support
         const sshCommand = ptySpawn(sshCommandName, args, {

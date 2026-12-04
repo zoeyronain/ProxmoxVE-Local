@@ -40,6 +40,8 @@ export const env = createEnv({
     SERVER_COLOR_CODING_ENABLED: z.string().optional(),
     // Update Channel
     ALLOW_PRERELEASE: z.string().optional(),
+    // Incus mode: manage an Incus host through pve-incus (see src/server/lib/incusMode.js)
+    INCUS_MODE: z.string().optional(),
   },
 
   /**
@@ -85,6 +87,7 @@ export const env = createEnv({
     SERVER_COLOR_CODING_ENABLED: process.env.SERVER_COLOR_CODING_ENABLED,
     // Update Channel
     ALLOW_PRERELEASE: process.env.ALLOW_PRERELEASE,
+    INCUS_MODE: process.env.INCUS_MODE,
     // NEXT_PUBLIC_CLIENTVAR: process.env.NEXT_PUBLIC_CLIENTVAR,
   },
   /**

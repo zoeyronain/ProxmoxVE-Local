@@ -2499,6 +2499,14 @@ export const installedScriptsRouter = createTRPCRouter({
           };
         }
 
+        const { isIncusMode } = await import('~/server/lib/incusMode.js');
+        if (isIncusMode()) {
+          return {
+            success: false,
+            error: `Raw config editing is not available on an Incus host. Use: incus config edit <instance> (the instance for ID ${containerId} is shown by: pct list)`
+          };
+        }
+
         let configPathOutput = '';
         const findConfigCommand = `find /etc/pve/nodes -type f -path '*/lxc/${containerId}.conf' -print -quit`;
         await new Promise<void>((resolve, reject) => {

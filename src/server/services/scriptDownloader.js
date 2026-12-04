@@ -2,6 +2,7 @@
 import { join } from 'path';
 import { writeFile, mkdir, access, readFile, unlink } from 'fs/promises';
 import { downloadRawFile } from '../lib/gitProvider/index.js';
+import { isIncusMode, incusRepoUrl } from '../lib/incusMode.js';
 
 export class ScriptDownloaderService {
   constructor() {
@@ -117,6 +118,12 @@ export class ScriptDownloaderService {
    * @returns {string}
    */
   getRepoUrlForScript(script) {
+    // Incus mode: the main ProxmoxVE scripts come from the Incus repository
+    // (REPO_URL), which carries the same ct/ and install/ files pointed at the
+    // Incus engine. Other added repositories are used as they are.
+    if (isIncusMode() && (!script.repository_url || /\/community-scripts\/ProxmoxVE\/?$/.test(script.repository_url)) && !script.is_dev) {
+      return incusRepoUrl();
+    }
     if (script.repository_url) {
       return script.repository_url;
     }
